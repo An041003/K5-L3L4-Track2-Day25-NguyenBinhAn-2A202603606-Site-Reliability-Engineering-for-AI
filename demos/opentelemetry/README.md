@@ -44,11 +44,10 @@ provider.add_span_processor(BatchSpanProcessor(jaeger_otlp_exporter))
 
 ```bash
 docker run -d --name jaeger \
-  -e COLLECTOR_OTLP_ENABLED=true \
   -p 16686:16686 \
   -p 4317:4317 \
   -p 4318:4318 \
-  jaegertracing/all-in-one:latest
+  cr.jaegertracing.io/jaegertracing/jaeger:latest
 ```
 
 | Port | Mục đích |
@@ -134,12 +133,12 @@ Child span cho bước gọi model, sử dụng **GenAI Semantic Conventions**.
 
 | Attribute | Giá trị |
 |-----------|---------|
-| `gen_ai.system` | `anthropic` |
-| `gen_ai.request.model` | `claude-3-5-sonnet` |
+| `gen_ai.operation.name` | `chat` |
+| `gen_ai.provider.name` | `anthropic` |
+| `gen_ai.request.model` | `demo-model` |
 | `gen_ai.request.temperature` | `0.7` |
 | `gen_ai.usage.input_tokens` | `150` |
 | `gen_ai.usage.output_tokens` | `45` |
-| `gen_ai.usage.total_tokens` | `195` |
 | `status_code` | **OK** |
 | Duration | **~305ms** |
 

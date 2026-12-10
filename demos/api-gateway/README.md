@@ -43,7 +43,6 @@ production/
 ├── auth.py             # JWT token logic
 ├── rate_limiter.py     # In-memory rate limiter
 ├── cost_guard.py       # Token budget và spending alerts
-├── test_advanced.py    # Test suite
 └── requirements.txt
 ```
 

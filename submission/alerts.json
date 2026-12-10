@@ -1,0 +1,6 @@
+{
+  "_doc": "Luật cảnh báo burn-rate (Phần E). Một luật bắn khi burn rate vượt ngưỡng ở CẢ cửa sổ dài lẫn cửa sổ ngắn. severity: page | ticket.",
+  "rules": [
+    {"name": "error-rate-5m", "severity": "page", "long_window_min": 5, "short_window_min": 5, "burn_rate": 1.0}
+  ]
+}

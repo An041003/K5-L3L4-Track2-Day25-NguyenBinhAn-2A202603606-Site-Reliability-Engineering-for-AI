@@ -1,209 +1,99 @@
-# Labs — Site Reliability Engineering cho dịch vụ AI
+<p align="center">
+  <img src="docs/assets/hero.svg" alt="Gateway LLM giữ SLO khi provider chập chờn · Track 2 · Ngày 25" width="100%">
+</p>
 
-Bộ lab thực hành cho buổi **Ngày 25 — Site Reliability Engineering cho dịch vụ AI**. Mỗi lab là một ví dụ minh họa một nhóm kỹ thuật giúp agent AI chạy ổn định ở production: cấu hình 12-factor, health probe, graceful shutdown, retry có jitter, API gateway, horizontal scale, tracing, log có cấu trúc và che PII.
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/python-3.11%E2%80%933.13-2e548a?style=flat-square">
+  <img alt="Buổi" src="https://img.shields.io/badge/bu%E1%BB%95i-150%E2%80%B2-1a3355?style=flat-square">
+  <img alt="Phụ thuộc" src="https://img.shields.io/badge/deps-stdlib%20only-2f8f5b?style=flat-square">
+  <img alt="Track" src="https://img.shields.io/badge/AI20K-Track%202%20%C2%B7%20Day%2025-667085?style=flat-square">
+</p>
 
-Mọi ví dụ dùng **mock LLM** (`utils/mock_llm.py`), nên **không cần API key LLM thật**. Riêng lab `langfuse/` cần key của Langfuse.
+<h3 align="center">Provider LLM trả 503, cắt rate limit, một tenant spam gấp 6 lần:<br><em>gateway của bạn có giữ được TTFT p95 ≤ 800 ms và 99% khả dụng không?</em></h3>
 
 ---
+
+> **Mô phỏng.** Provider LLM trong lab là mock chạy trên máy bạn (`vlab/provider.py`): stream token qua SSE, số slot decode hữu hạn, giới hạn input-tokens-per-minute theo key, trả `429` kèm `retry-after`, và có núm chaos. Không cần key, không cần mạng, không cần Docker.
+
+Một sàn thương mại điện tử chạy agent chăm sóc khách hàng (CSKH) cho ba tenant (`shop`, `bank`, `batch`) qua một **AI gateway** đứng trước provider LLM. SLO đã ký: **TTFT p95 ≤ 800 ms, khả dụng 99% trong 30 ngày**. Giảng viên đóng vai SRE lead và không nhận "thêm retry là xong". Bạn đo gateway bản khởi đầu (cố tình ngây thơ), bơm lỗi, rồi sửa đúng một tệp, `submission/policy.py`: retry có jitter tôn trọng `retry-after`, circuit breaker, fallback model, token bucket theo tenant, load shedding. Mỗi thay đổi phải có số đo trước và sau. Cuối buổi bạn viết luật cảnh báo burn-rate nhiều cửa sổ, chạy lại trên 30 ngày lịch sử mô phỏng, rồi viết runbook và postmortem. Đề bài đầy đủ ở [GUIDE](docs/GUIDE.md).
+
+**Hình thức:** bài cá nhân, 150 phút trên lớp. CP0 làm trước buổi (~5 phút). Phần E hoàn thiện ở nhà. [Xem các mốc và lệnh tự kiểm](CHECKPOINTS.md).
+
+**Dành cho ai:** đã quen Python (class, thread, `random`) và HTTP (status code, header). Đã học Day 21–24 của Track 2 thì tốt, nhưng không bắt buộc. Chỉ cần Python 3.11+; mọi thứ chạy bằng thư viện chuẩn.
+
+**Sau buổi học bạn làm được:**
+- **đặt SLI/SLO cho dịch vụ LLM** bằng TTFT và TPOT thay cho một con số "latency", và quy đổi SLO ra error budget theo phút;
+- **làm gateway chịu lỗi**: retry có backoff + full jitter, tôn trọng `retry-after`, circuit breaker ba trạng thái, fallback model; và đo được khi nào retry gây hại (khuếch đại tải, kéo dài TTFT);
+- **cô lập tenant và giữ goodput qua đầu gối** bằng token bucket và admission control;
+- **tìm đầu gối** của hệ thống bằng tải open-loop và kiểm bằng định luật Little;
+- **viết cảnh báo burn-rate nhiều cửa sổ** (Google SRE Workbook) bắt cả sự cố nhanh lẫn âm ỉ mà không page vì nhiễu, rồi viết runbook và postmortem không đổ lỗi.
+
+## Trước buổi học
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate   # tuỳ chọn; lab chỉ dùng stdlib
+pip install -r requirements.txt                 # chỉ pytest, để chạy `make test`
+python3 check_setup.py                          # phải in "Sẵn sàng."
+python3 lab.py baseline                         # ~20 s, sinh results/baseline.json
+```
+
+Windows: dùng `py` thay `python3`, bật `$env:PYTHONUTF8 = "1"` để in tiếng Việt. Chi tiết ở [SETUP](docs/SETUP.md).
+
+## Lịch buổi học (150 phút)
+
+```mermaid
+flowchart LR
+    P["Trước buổi<br/>CP0"] --> O["0:00 Mở đầu<br/>đề bài · SLO"]
+    O --> C1["0:20 CP1<br/>SLI · baseline"]
+    C1 --> C2["0:40 CP2<br/>chaos · resilience"]
+    C2 --> C3["1:15 CP3<br/>tenant · shedding"]
+    C3 --> C4["1:40 CP4<br/>đầu gối · capacity"]
+    C4 --> C5["2:00 CP5<br/>alert · runbook"]
+```
+
+| Giờ | Phần | Lệnh | Bạn làm ra |
+|---|---|---|---|
+| 0:20 | A · SLI/SLO | `make baseline` | `results/baseline.json`, error budget theo phút |
+| 0:40 | B · Resilience | `make chaos` | `results/chaos.json`: lỗi 20%, sập model chính, rate limit |
+| 1:15 | C · Tenant & shedding | `make fairness` | `results/fairness.json` |
+| 1:40 | D · Capacity | `make ramp` | `results/ramp.csv`, `results/ramp_meta.json` |
+| 2:00 | E · Incident | `make burn` | `results/alerts.json`, runbook, postmortem trong `REPORT.md` |
+
+`make all` chạy cả năm (~2 phút). Chạy `make serve` để có gateway và provider sống trên `:8025` (gateway) và `:9100` (provider) mà thử bằng `curl`.
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    T["tenant<br/>shop · bank · batch · noisy"] -->|x-api-key| G
+    subgraph G["vlab/gateway.py (frozen)"]
+      A[auth] --> B[TokenBucket] --> S[should_shed] --> CB[CircuitBreaker] --> R[retry + backoff_delay] --> F[fallback model]
+    end
+    G -->|SSE| P["vlab/provider.py<br/>main-large: 6 slot · fallback-small: 12 slot<br/>ITPM theo key · chaos"]
+    POL["submission/policy.py<br/>(bạn sửa)"] -.hook.-> G
+    G --> L["log JSON + span GenAI semconv<br/>results/*.requests.jsonl, *.spans.jsonl"]
+```
+
+Mọi quyết định của gateway gọi hook trong `submission/policy.py`, nên cùng một gateway chấm được cả bản khởi đầu lẫn bản của bạn. Span dùng tên thuộc tính của [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai) (`gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, ...). Đặc tả này còn ở trạng thái Development nên lab ghim phiên bản `v0.1.0`.
 
 ## Cấu trúc repo
 
-```
-.
-├── localhost-vs-production/   # 12-factor: develop/ (anti-pattern) vs production/ (chuẩn)
-├── scaling-reliability/       # Health/readiness, graceful shutdown, stateless + Redis + Nginx
-├── api-gateway/               # API key → JWT, rate limiting, cost guard
-├── opentelemetry/             # Tracing với OpenTelemetry + Jaeger
-├── langfuse/                  # LLM tracing với Langfuse (@observe)
-├── jitter.py                  # Retry với exponential backoff + full jitter
-├── structured-logs.py         # Log JSON với structlog + correlation_id (contextvars)
-├── pii-scrubbing.py           # Che PII: regex + Microsoft Presidio
-└── utils/mock_llm.py          # Mock LLM dùng chung (mỗi lab có bản sao trong utils/ riêng)
-```
-
-## Lab gắn với phần nào của bài giảng
-
-| Phần bài giảng | Lab | Chứng minh điều gì |
+| Đường dẫn | Vai trò | Sửa? |
 |---|---|---|
-| 1 · SLIs, SLOs, error budget | `opentelemetry/` | Trace tách latency theo từng bước (tool call, LLM call) để tìm bottleneck |
-| 1 · SLIs, SLOs, error budget | `langfuse/`, `pii-scrubbing.py` | Trace LLM kèm model/token/cost làm nguồn chấm chất lượng; che PII trước khi lưu |
-| 2 · Resilience | `localhost-vs-production/` | Config từ env, không hardcode secret, có `/health`, `/ready`, log JSON |
-| 2 · Resilience | `scaling-reliability/develop/` | Liveness/readiness probe; SIGTERM không làm mất request đang xử lý |
-| 2 · Resilience | `jitter.py` | Retry có trần, exponential backoff và full jitter |
-| 2 · Resilience | `api-gateway/` | Chặn sớm bằng auth (401), rate limit (429), validation (422), cost guard (402) |
-| 3 · Load, chaos, capacity | `scaling-reliability/production/` | Scale ngang 3 instance sau Nginx, session lưu ở Redis |
-| 4 · Incident response | `structured-logs.py` | Lần theo một request bằng `correlation_id` khi điều tra sự cố |
+| `submission/policy.py`, `slo.json`, `alerts.json`, `REPORT.md` | Bài làm | **Có** |
+| `lab.py`, `vlab/`, `labkit/`, `check_setup.py`, `Makefile` | Harness, khoá bằng `FROZEN.sha256` | Không |
+| `results/` | Do `lab.py` sinh | Không sửa tay |
+| `demos/` | 8 demo tham khảo từ bài giảng (12-factor, Nginx + Redis, OTel + Jaeger v2, Langfuse, log JSON, che PII) | Đọc thêm |
+| `compose.yaml` | Tuỳ chọn: Jaeger v2 + Redis cho ai muốn xem trace thật | Không bắt buộc |
 
----
+## Tài liệu
 
-## Yêu cầu
+[GUIDE](docs/GUIDE.md) (đề bài và nền kiến thức) · [CHECKPOINTS](CHECKPOINTS.md) · [RUBRIC](RUBRIC.md) · [RULES](RULES.md) · [SUBMISSION](SUBMISSION.md) · [SETUP](docs/SETUP.md) · [TROUBLESHOOTING](docs/TROUBLESHOOTING.md)
 
-- **Python 3.10+**
-- **Docker** và **Docker Compose** — cho `scaling-reliability/production/` và Jaeger (`opentelemetry/`)
-- **Tài khoản Langfuse** — chỉ cho `langfuse/`
+## Nguồn tham khảo
 
-Khuyến nghị tạo virtualenv riêng cho từng lab:
-
-```bash
-cd <thư-mục-lab>
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
-
-> Hầu hết các lab chạy ở cổng **8000** — chạy lần lượt từng lab, tắt lab trước rồi mới chạy lab sau.
-
----
-
-## Chạy nhanh từng lab
-
-### 1. `localhost-vs-production/` — 12-factor
-
-```bash
-# Bản "kiểu localhost" — đếm xem có bao nhiêu anti-pattern
-cd localhost-vs-production/develop && python app.py
-
-# Bản production
-cd localhost-vs-production/production
-cp .env.example .env
-python app.py
-curl http://localhost:8000/health
-curl http://localhost:8000/ready
-```
-
-Với `ENVIRONMENT=production` mà thiếu `AGENT_API_KEY`, `config.py` sẽ không cho app khởi động (fail fast).
-
-### 2. `scaling-reliability/` — probe, graceful shutdown, horizontal scale
-
-**Bước 1 — health check và graceful shutdown (`develop/`):**
-
-```bash
-cd scaling-reliability/develop
-python app.py                      # ghi lại PID trong log
-
-# Terminal khác: gửi 2 request (mỗi cái ~3 giây) rồi SIGTERM sau 0.5 giây
-curl -s -X POST "http://localhost:8000/ask?question=hello" &
-curl -s -X POST "http://localhost:8000/ask?question=hello" &
-sleep 0.5 && kill -SIGTERM <PID>
-wait
-```
-
-Kết quả mong đợi: cả 2 request đều trả `200`, server chỉ tắt sau khi xử lý xong.
-
-**Bước 2 — stateless + Redis + Nginx (`production/`):**
-
-```bash
-cd scaling-reliability/production
-touch .env.local                   # docker-compose.yml đọc file này; nó bị .gitignore nên clone mới sẽ không có
-docker compose up --scale agent=3
-
-# Terminal khác
-python test_stateless.py
-```
-
-Kết quả mong đợi: trường `served_by` đổi giữa các request (instance khác nhau), nhưng history hội thoại vẫn đủ vì session nằm trong Redis.
-
-### 3. `jitter.py` — retry với exponential backoff + full jitter
-
-```bash
-python jitter.py
-```
-
-Công thức: `backoff = min(max_delay, base_delay × 2^attempt)`, thời gian chờ thực tế là `random(0, backoff)`. Demo chạy 3 tình huống: service sập liên tục (hết lượt retry thì raise), service phục hồi sau 3 lần lỗi, và service chạy bình thường ngay lần đầu.
-
-### 4. `api-gateway/` — auth, rate limit, cost guard
-
-```bash
-# Basic: API key
-cd api-gateway/develop
-AGENT_API_KEY=my-secret-key python app.py
-curl -H "X-API-Key: my-secret-key" -X POST -H "Content-Type: application/json" \
-     -d '{"question":"hello"}' http://localhost:8000/ask      # 200
-curl -X POST -H "Content-Type: application/json" \
-     -d '{"question":"hello"}' http://localhost:8000/ask      # 401
-
-# Advanced: JWT + rate limit + cost guard
-cd api-gateway/production
-python app.py
-```
-
-Tài khoản demo: `student / demo123` (10 request/phút) và `teacher / teach456` (100 request/phút). Lấy token qua `POST /auth/token`, rồi gửi 20 request liên tiếp tới `/ask`: từ request thứ 11 trở đi bị chặn với `429`. Lệnh đầy đủ nằm trong `api-gateway/README.md`.
-
-Thứ tự các lớp bảo vệ:
-
-```
-Request → Auth (401) → Rate limit (429) → Validation (422) → Cost guard (402) → Agent (200)
-```
-
-### 5. `opentelemetry/` — tracing với Jaeger
-
-```bash
-docker run -d --name jaeger \
-  -e COLLECTOR_OTLP_ENABLED=true \
-  -p 16686:16686 -p 4317:4317 -p 4318:4318 \
-  jaegertracing/all-in-one:latest
-
-cd opentelemetry
-python3 oltp.py
-curl -X POST http://localhost:8000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"query": "Thời tiết Hà Nội thế nào?"}'
-```
-
-Mở http://localhost:16686 → chọn service `ai-agent-service` → **Find Traces**. Trace gồm root span `POST /chat`, `tool.execute` và `llm.generate` (gắn thuộc tính `gen_ai.*`).
-
-### 6. `langfuse/` — LLM tracing
-
-Tạo `langfuse/.env`:
-
-```env
-LANGFUSE_PUBLIC_KEY="pk-lf-..."
-LANGFUSE_SECRET_KEY="sk-lf-..."
-LANGFUSE_BASE_URL="https://us.cloud.langfuse.com"
-```
-
-```bash
-cd langfuse
-python3 langfuse-integration.py
-curl -X POST http://localhost:8000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"query": "Thời tiết Hà Nội thế nào?", "user_id": "u_7842"}'
-```
-
-Xem trace trên Langfuse: `chat_agent_endpoint` → span `tool_execution` và generation `llm_generation` (model, token).
-
-### 7. `structured-logs.py` — log JSON có correlation_id
-
-```bash
-pip install structlog
-python structured-logs.py
-```
-
-Hai request chạy đồng thời, mỗi dòng log JSON tự mang `correlation_id`, `user_id`, `feature` nhờ `contextvars` — kể cả log trong hàm con.
-
-### 8. `pii-scrubbing.py` — che PII
-
-```bash
-pip install presidio-analyzer presidio-anonymizer
-python -m spacy download en_core_web_lg   # model NLP mặc định mà Presidio dùng
-python pii-scrubbing.py
-```
-
-So sánh hai kết quả: chỉ dùng regex sẽ che được email, số điện thoại, CCCD, thẻ tín dụng nhưng bỏ sót tên người; pipeline hybrid (regex + Presidio) bắt được cả tên.
-
----
-
-## Checklist hoàn thành
-
-- [ ] `/health`, `/ready` trả đúng; SIGTERM không làm rơi request đang xử lý
-- [ ] Retry trong `jitter.py` dừng đúng sau `max_attempts`, thời gian chờ có jitter
-- [ ] Vượt quota nhận `429`; vượt budget nhận `402`
-- [ ] 3 instance sau Nginx, session vẫn liền mạch qua Redis
-- [ ] Trace có `tool.execute` và `llm.generate` kèm thuộc tính `gen_ai.*`
-- [ ] Log JSON có `correlation_id`, không còn PII hay secret
-
-## Lưu ý về secrets
-
-- File `.env` và `.env.*` đã nằm trong `.gitignore` — **không commit** key thật. Dùng `.env.example` làm mẫu.
-- `api-gateway/production/auth.py` có giá trị mặc định cho `JWT_SECRET` chỉ để demo; khi chạy thật phải đặt biến môi trường `JWT_SECRET`.
-- Rate limiter và cost guard trong `api-gateway/` lưu in-memory để dễ demo; khi chạy nhiều instance cần chuyển sang Redis.
+- Google SRE Workbook, *Alerting on SLOs*: https://sre.google/workbook/alerting-on-slos/
+- Google SRE Workbook, *Implementing SLOs*: https://sre.google/workbook/implementing-slos/
+- AWS Architecture Blog, *Exponential Backoff And Jitter*: https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/
+- OpenTelemetry GenAI semantic conventions: https://github.com/open-telemetry/semantic-conventions-genai
+- Jaeger v2: https://www.jaegertracing.io/download/

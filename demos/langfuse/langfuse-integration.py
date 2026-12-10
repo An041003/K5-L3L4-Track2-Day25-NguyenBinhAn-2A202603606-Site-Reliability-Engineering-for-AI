@@ -33,7 +33,7 @@ def execute_weather_tool(location: str):
 # 2. MÔ PHỎNG LLM CALL VỚI DECORATOR @observe(as_type="generation")
 # ==============================================================================
 @observe(as_type="generation", name="llm_generation")
-def call_llm(prompt: str, model_name: str = "claude-3-5-sonnet"):
+def call_llm(prompt: str, model_name: str = "demo-model"):
     """
     Đánh dấu as_type="generation" giúp Langfuse nhận diện đây là lượt gọi LLM,
     từ đó tự động tính toán số lượng Token và Chi phí (Cost).

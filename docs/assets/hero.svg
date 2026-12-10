@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="Gateway LLM giữ SLO khi provider chập chờn · Track 2 · Ngày 25">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#1a3355"/><stop offset="1" stop-color="#2e548a"/></linearGradient></defs>
+  <rect width="1200" height="300" fill="url(#g)"/>
+  <text x="60" y="80" fill="#9fb6d6" font-family="Helvetica,Arial,sans-serif" font-size="22" letter-spacing="3">AI20K · TRACK 2 · NGÀY 25 · SRE CHO AI</text>
+  <text x="60" y="150" fill="#fff" font-family="Helvetica,Arial,sans-serif" font-size="46" font-weight="700">Gateway LLM giữ SLO khi provider chập chờn</text>
+  <text x="60" y="200" fill="#d6e2f2" font-family="Helvetica,Arial,sans-serif" font-size="24">TTFT p95 · error budget · retry + breaker + fallback · token bucket · load shedding · burn-rate alert</text>
+  <polyline points="60,260 260,258 420,250 520,236 600,270 700,272 900,271 1140,270" fill="none" stroke="#7fd1a0" stroke-width="4"/>
+  <text x="1140" y="250" fill="#7fd1a0" font-family="Helvetica,Arial,sans-serif" font-size="18" text-anchor="end">goodput</text>
+</svg>

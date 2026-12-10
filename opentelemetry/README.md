@@ -1,5 +1,7 @@
 # OpenTelemetry Tracing Demo — AI Agent Service
 
+> **Bài tập:** mở rộng lab này thành hệ thống observability hoàn chỉnh — xem [ASSIGNMENT.md](../ASSIGNMENT.md) và [RUBRIC.md](../RUBRIC.md).
+
 ## 1. Cài đặt
 
 ```bash

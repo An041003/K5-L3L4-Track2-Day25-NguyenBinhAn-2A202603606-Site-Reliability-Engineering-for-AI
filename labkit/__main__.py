@@ -161,9 +161,11 @@ def kiem_report(g: Path, kq: KQ) -> None:
 def kiem_bao_mat(g: Path, kq: KQ) -> None:
     lo = []
     for p in g.rglob("*"):
-        if any(x in SKIP_DIRS for x in p.relative_to(g).parts) or not p.is_file() or p.stat().st_size > 2_000_000:
+        parts = p.relative_to(g).parts
+        # demos/ holds the lecture's deliberate anti-pattern examples (fake hardcoded keys)
+        if parts[0] == "demos" or any(x in SKIP_DIRS for x in parts) or not p.is_file() or p.stat().st_size > 2_000_000:
             continue
-        if p.name == ".env" or p.name.startswith(".env."):
+        if p.name == ".env" or (p.name.startswith(".env.") and p.name != ".env.example"):
             lo.append(f"{p.relative_to(g)} (tệp .env)")
             continue
         try:

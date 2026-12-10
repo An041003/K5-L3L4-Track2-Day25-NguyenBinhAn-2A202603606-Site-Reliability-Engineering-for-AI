@@ -84,6 +84,7 @@ Mọi quyết định của gateway gọi hook trong `submission/policy.py`, nê
 | `lab.py`, `vlab/`, `labkit/`, `check_setup.py`, `Makefile` | Harness, khoá bằng `FROZEN.sha256` | Không |
 | `results/` | Do `lab.py` sinh | Không sửa tay |
 | `demos/` | 8 demo tham khảo từ bài giảng (12-factor, Nginx + Redis, OTel + Jaeger v2, Langfuse, log JSON, che PII) | Đọc thêm |
+| `assignments/otel-jaeger/` | Bài tập riêng OpenTelemetry + Jaeger (Docker): [ASSIGNMENT](assignments/otel-jaeger/ASSIGNMENT.md), [RUBRIC](assignments/otel-jaeger/RUBRIC.md), `check_assignment.py`. Bài làm ở `assignments/otel-jaeger/submission/` | Theo đề riêng |
 | `compose.yaml` | Tuỳ chọn: Jaeger v2 + Redis cho ai muốn xem trace thật | Không bắt buộc |
 
 ## Tài liệu

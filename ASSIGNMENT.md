@@ -25,7 +25,7 @@ Script chấm chỉ đo được khi bài của bạn tuân theo **đúng** nh�
 
 **Vị trí và cách chạy**
 
-- Toàn bộ bài nằm trong thư mục **`opentelemetry/submission/`** của repo (fork) của bạn.
+- Toàn bộ bài nằm trong thư mục **`submission/` ở thư mục gốc** của repo (fork) của bạn, ngang hàng với `opentelemetry/`. Không sửa lab gốc trong `opentelemetry/`.
 - Chạy `docker compose up -d --build` trong thư mục đó phải dựng **toàn bộ** hệ thống, không cần thao tác tay nào khác.
 
 **Cổng trên máy host**
@@ -95,7 +95,7 @@ Script chấm chỉ đo được khi bài của bạn tuân theo **đúng** nh�
 
 ### Chất lượng chung (10 điểm)
 
-- `opentelemetry/submission/README.md` có:
+- `submission/README.md` có:
   - lệnh chạy;
   - sơ đồ kiến trúc (ASCII là đủ) thể hiện luồng request và luồng telemetry;
   - **3 ảnh** trong `screenshots/`: một trace bình thường (thấy 2 service), một trace lỗi (thấy span ERROR), tab Monitor.
@@ -106,7 +106,7 @@ Script chấm chỉ đo được khi bài của bạn tuân theo **đúng** nh�
 ## Cấu trúc bài nộp
 
 ```
-opentelemetry/submission/
+submission/
 ├── docker-compose.yml
 ├── README.md
 ├── screenshots/            # 3 ảnh: trace bình thường, trace lỗi, tab Monitor
@@ -118,9 +118,9 @@ opentelemetry/submission/
 ## Tự kiểm tra trước khi nộp
 
 ```bash
-cd opentelemetry/submission
+cd submission
 docker compose up -d --build
-cd ../..
+cd ..
 python3 check_assignment.py          # chỉ cần Python 3.10+, không cài thêm gì
 ```
 

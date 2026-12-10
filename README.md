@@ -21,7 +21,8 @@ Mọi ví dụ dùng **mock LLM** (`utils/mock_llm.py`), nên **không cần API
 ├── utils/mock_llm.py          # Mock LLM dùng chung (mỗi lab có bản sao trong utils/ riêng)
 ├── ASSIGNMENT.md              # Đề bài tập cá nhân: OpenTelemetry + Jaeger
 ├── RUBRIC.md                  # Rubric chấm điểm chi tiết (100 điểm)
-└── check_assignment.py        # Script tự kiểm tra / chấm tự động (chỉ dùng thư viện chuẩn)
+├── check_assignment.py        # Script tự kiểm tra / chấm tự động (chỉ dùng thư viện chuẩn)
+└── submission/                # Bài nộp của sinh viên (tự tạo khi làm bài)
 ```
 
 ## Bài tập
@@ -29,7 +30,7 @@ Mọi ví dụ dùng **mock LLM** (`utils/mock_llm.py`), nên **không cần API
 Bài tập cá nhân: mở rộng lab `opentelemetry/` thành hệ thống observability hoàn chỉnh (trace xuyên 2 service, lỗi/retry trong trace, semconv + che PII, tab Monitor của Jaeger). Đề bài ở [ASSIGNMENT.md](ASSIGNMENT.md), cách chấm ở [RUBRIC.md](RUBRIC.md). Tự kiểm tra trước khi nộp:
 
 ```bash
-cd opentelemetry/submission && docker compose up -d --build && cd ../..
+cd submission && docker compose up -d --build && cd ..
 python3 check_assignment.py
 ```
 

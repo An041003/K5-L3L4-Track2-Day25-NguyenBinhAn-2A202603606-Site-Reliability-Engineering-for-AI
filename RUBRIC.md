@@ -22,7 +22,7 @@ Tổng **100 điểm**, chia theo cách chấm:
 
 ## Quy trình chấm một bài
 
-1. Clone repo của sinh viên, `cd opentelemetry/submission`.
+1. Clone repo của sinh viên, `cd submission`.
 2. Đảm bảo các cổng `8000`, `9090`, `16686` đang trống (tắt bài trước: `docker compose down -v`).
 3. `docker compose up -d --build`, đợi khoảng 30 giây cho mọi container chạy.
 4. Từ **thư mục gốc repo**: `python3 check_assignment.py --json ket-qua.json` (mất khoảng 40–60 giây). Ghi điểm các mục tự động.
@@ -167,7 +167,7 @@ Script gửi mỗi loại `fault` 2 lần và lấy lần tốt nhất.
 
 #### **P4.1** · Compose đủ app, tool, Collector, Prometheus, Jaeger; image pin version — 5 điểm
 
-*Gợi ý.* Script đọc các dòng `image:` của `opentelemetry/submission/docker-compose.yml`.
+*Gợi ý.* Script đọc các dòng `image:` của `submission/docker-compose.yml`.
 
 | Mức | Điểm | Người chấm nhìn thấy |
 |---|---|---|
@@ -204,7 +204,7 @@ Script gửi mỗi loại `fault` 2 lần và lấy lần tốt nhất.
 
 #### **Q.1** · README: cách chạy, sơ đồ kiến trúc, 3 ảnh chụp — 5 điểm
 
-*Chấm tay — đọc `opentelemetry/submission/README.md`.*
+*Chấm tay — đọc `submission/README.md`.*
 
 | Mức | Điểm | Người chấm nhìn thấy |
 |---|---|---|

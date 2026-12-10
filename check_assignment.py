@@ -4,7 +4,7 @@
 Chỉ dùng thư viện chuẩn của Python 3.10+. Cách chạy (khi hệ thống của bài nộp đang chạy):
 
     python check_assignment.py
-    python check_assignment.py --compose opentelemetry/submission/docker-compose.yml --json ket-qua.json
+    python check_assignment.py --compose submission/docker-compose.yml --json ket-qua.json
 
 Script tự gửi traffic tới agent (mỗi request mang header `traceparent` với trace ID riêng),
 đọc trace từ Jaeger, đọc metrics từ Prometheus và API Monitor của Jaeger, rồi in điểm từng tiêu chí.
@@ -600,7 +600,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base-url", default="http://localhost:8000", help="địa chỉ agent")
     ap.add_argument("--jaeger", default="http://localhost:16686", help="địa chỉ Jaeger UI/API")
     ap.add_argument("--prometheus", default="http://localhost:9090", help="địa chỉ Prometheus")
-    ap.add_argument("--compose", default="opentelemetry/submission/docker-compose.yml",
+    ap.add_argument("--compose", default="submission/docker-compose.yml",
                     help="file docker-compose.yml của bài nộp")
     ap.add_argument("--trace-wait", type=float, default=30, help="số giây tối đa chờ trace tới Jaeger")
     ap.add_argument("--wait-metrics", type=float, default=90, help="số giây tối đa chờ metrics")

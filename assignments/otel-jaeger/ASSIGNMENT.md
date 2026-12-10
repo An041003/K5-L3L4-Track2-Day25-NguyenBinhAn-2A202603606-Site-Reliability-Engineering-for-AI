@@ -4,7 +4,7 @@ Rubric chấm điểm: [RUBRIC.md](RUBRIC.md) · Script tự kiểm tra: [check_
 
 ## Bối cảnh
 
-Lab [`opentelemetry/`](opentelemetry/) hiện chỉ là một bản demo: **một** service, endpoint OTLP ghi cứng trong code, chỉ có trường hợp chạy suôn sẻ, và tab **Monitor** của Jaeger trống trơn. Trên production, một AI agent gọi nhiều service khác, có lúc tool lỗi, có lúc LLM timeout. Khi đó on-call cần trả lời được ngay: *request này chậm hoặc lỗi ở đâu, lỗi bao nhiêu phần trăm, p95 latency là bao nhiêu?*
+Lab [`demos/opentelemetry/`](../../demos/opentelemetry/) hiện chỉ là một bản demo: **một** service, endpoint OTLP ghi cứng trong code, chỉ có trường hợp chạy suôn sẻ, và tab **Monitor** của Jaeger trống trơn. Trên production, một AI agent gọi nhiều service khác, có lúc tool lỗi, có lúc LLM timeout. Khi đó on-call cần trả lời được ngay: *request này chậm hoặc lỗi ở đâu, lỗi bao nhiêu phần trăm, p95 latency là bao nhiêu?*
 
 Nhiệm vụ của bạn: **tự xây dựng một hệ thống observability hoàn chỉnh xoay quanh Jaeger** cho agent này. Mở rộng từ lab gốc, làm **cá nhân**.
 
@@ -25,7 +25,7 @@ Script chấm chỉ đo được khi bài của bạn tuân theo **đúng** nh�
 
 **Vị trí và cách chạy**
 
-- Toàn bộ bài nằm trong thư mục **`submission/` ở thư mục gốc** của repo (fork) của bạn, ngang hàng với `opentelemetry/`. Không sửa lab gốc trong `opentelemetry/`.
+- Toàn bộ bài nằm trong thư mục **`assignments/otel-jaeger/submission/`** trong repo (fork) của bạn. Không sửa lab gốc trong `demos/opentelemetry/`.
 - Chạy `docker compose up -d --build` trong thư mục đó phải dựng **toàn bộ** hệ thống, không cần thao tác tay nào khác.
 
 **Cổng trên máy host**
@@ -118,7 +118,7 @@ submission/
 ## Tự kiểm tra trước khi nộp
 
 ```bash
-cd submission
+cd assignments/otel-jaeger/submission
 docker compose up -d --build
 cd ..
 python3 check_assignment.py          # chỉ cần Python 3.10+, không cài thêm gì

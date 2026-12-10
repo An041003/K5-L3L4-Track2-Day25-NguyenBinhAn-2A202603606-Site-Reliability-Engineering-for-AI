@@ -1,4 +1,4 @@
-# 05 — Scaling & Reliability
+# Scaling & Reliability
 
 Hai kỹ năng cốt lõi để deploy AI Agent lên môi trường production:
 
@@ -10,7 +10,7 @@ Hai kỹ năng cốt lõi để deploy AI Agent lên môi trường production:
 ## Cấu trúc
 
 ```
-05-scaling-reliability/
+scaling-reliability/
 ├── develop/          # Bước 1: Health check & graceful shutdown (chạy local)
 │   ├── app.py
 │   ├── requirements.txt

@@ -55,22 +55,22 @@ def execute_weather_tool(location: str):
         span.set_attribute("tool.result", str(result))
         return result
 
-def call_llm(prompt: str, model_name: str = "claude-3-5-sonnet"):
+def call_llm(prompt: str, model_name: str = "demo-model"):
     with tracer.start_as_current_span("llm.generate") as span:
         # Chuẩn hóa theo GenAI Semantic Conventions
-        span.set_attribute("gen_ai.system", "anthropic")
+        span.set_attribute("gen_ai.operation.name", "chat")
+        span.set_attribute("gen_ai.provider.name", "anthropic")
         span.set_attribute("gen_ai.request.model", model_name)
         span.set_attribute("gen_ai.request.temperature", 0.7)
-        span.set_attribute("gen_ai.prompt", prompt)
+        # Nội dung prompt là opt-in và phải ở dạng structured (gen_ai.input.messages), không ghi chuỗi thô.
         
         time.sleep(0.3)  # Giả lập thời gian LLM sinh câu trả lời
         
         response_text = "Thời tiết tại Hà Nội hôm nay rất đẹp, 28°C và có nắng."
         
-        span.set_attribute("gen_ai.completion", response_text)
+        # Tương tự cho gen_ai.output.messages.
         span.set_attribute("gen_ai.usage.input_tokens", 150)
         span.set_attribute("gen_ai.usage.output_tokens", 45)
-        span.set_attribute("gen_ai.usage.total_tokens", 195)
         span.set_status(Status(StatusCode.OK))
         return response_text
 

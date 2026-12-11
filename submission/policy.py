@@ -12,7 +12,7 @@ CONFIG = {
     "request_timeout_s": 2.0,
     "max_inflight": 12,
     "tenant_rate_per_s": 9.5,
-    "tenant_burst": 12,
+    "tenant_burst": 14,
     "breaker_failure_threshold": 3,
     "breaker_reset_s": 2.0,
 }

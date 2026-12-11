@@ -17,7 +17,7 @@ import time
 # --------------------------------------------------------------------------
 # Tunables. The lab reads these; justify each value in REPORT.md.
 # --------------------------------------------------------------------------
-CONFIG = {'primary_model': 'main-large', 'fallback_model': None, 'max_attempts': 2, 'request_timeout_s': 2.0, 'max_inflight': 1000, 'tenant_rate_per_s': 1000.0, 'tenant_burst': 1000, 'breaker_failure_threshold': 5, 'breaker_reset_s': 2.0}
+CONFIG = {'primary_model': 'main-large', 'fallback_model': None, 'max_attempts': 2, 'request_timeout_s': 2.0, 'max_inflight': 1000, 'tenant_rate_per_s': 1000.0, 'tenant_burst': 1000, 'breaker_failure_threshold': 3, 'breaker_reset_s': 2.0}
 
 
 # --------------------------------------------------------------------------
@@ -38,20 +38,53 @@ def is_retryable(status: int) -> bool:
 # B2 · Circuit breaker (one instance per model)
 # --------------------------------------------------------------------------
 class CircuitBreaker:
-    """TODO: closed -> open after N consecutive failures -> half-open after
-    `reset_s` (let one probe through) -> closed on success / open on failure.
-    The starter never opens, so every request keeps hammering a dead model."""
-
     def __init__(self, failure_threshold: int, reset_s: float):
-        self.failure_threshold = failure_threshold
-        self.reset_s = reset_s
+        self.failure_threshold = max(1, failure_threshold)
+        self.reset_s = max(0.0, reset_s)
         self.state = "closed"
+        self.failures = 0
+        self.opened_at = 0.0
+        self.lock = threading.Lock()
+        self._generation = 0
+        self._permit = threading.local()
 
     def allow(self) -> bool:
-        return True
+        with self.lock:
+            if self.state == "open":
+                if time.monotonic() - self.opened_at < self.reset_s:
+                    return False
+                self.state = "half-open"
+                self._generation += 1
+            elif self.state == "half-open":
+                return False
+            self._permit.generation = self._generation
+            return True
+
+    def _open(self) -> None:
+        self.state = "open"
+        self.opened_at = time.monotonic()
+        self._generation += 1
 
     def record(self, success: bool) -> None:
-        pass
+        with self.lock:
+            # Ignore late completions from requests admitted before a trip.
+            generation = getattr(self._permit, "generation", self._generation)
+            if generation != self._generation or self.state == "open":
+                return
+            if self.state == "half-open":
+                if success:
+                    self.state = "closed"
+                    self.failures = 0
+                    self._generation += 1
+                else:
+                    self._open()
+                return
+            if success:
+                self.failures = 0
+            else:
+                self.failures += 1
+                if self.failures >= self.failure_threshold:
+                    self._open()
 
 
 # --------------------------------------------------------------------------

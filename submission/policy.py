@@ -26,7 +26,7 @@ def backoff_delay(attempt: int, retry_after_s: float | None, rng: random.Random)
 
 
 def is_retryable(status: int) -> bool:
-    return status in (500, 502, 503, 504)
+    return status in (429, 500, 502, 503, 504)
 
 
 class CircuitBreaker:

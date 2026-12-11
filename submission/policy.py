@@ -17,7 +17,7 @@ import time
 # --------------------------------------------------------------------------
 # Tunables. The lab reads these; justify each value in REPORT.md.
 # --------------------------------------------------------------------------
-CONFIG = {'primary_model': 'main-large', 'fallback_model': None, 'max_attempts': 2, 'request_timeout_s': 2.0, 'max_inflight': 1000, 'tenant_rate_per_s': 1000.0, 'tenant_burst': 1000, 'breaker_failure_threshold': 3, 'breaker_reset_s': 2.0}
+CONFIG = {'primary_model': 'main-large', 'fallback_model': 'fallback-small', 'max_attempts': 2, 'request_timeout_s': 2.0, 'max_inflight': 1000, 'tenant_rate_per_s': 1000.0, 'tenant_burst': 1000, 'breaker_failure_threshold': 3, 'breaker_reset_s': 2.0}
 
 
 # --------------------------------------------------------------------------

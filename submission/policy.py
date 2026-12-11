@@ -17,35 +17,21 @@ import time
 # --------------------------------------------------------------------------
 # Tunables. The lab reads these; justify each value in REPORT.md.
 # --------------------------------------------------------------------------
-CONFIG = {
-    "primary_model": "main-large",
-    "fallback_model": None,          # e.g. "fallback-small"; None = no fallback
-    "max_attempts": 1,               # total tries per model (1 = no retry)
-    "request_timeout_s": 10.0,       # per provider call
-    "max_inflight": 1000,            # gateway concurrency cap (C)
-    "tenant_rate_per_s": 1000.0,     # token-bucket refill per tenant, requests/s (C)
-    "tenant_burst": 1000,            # token-bucket capacity per tenant (C)
-    "breaker_failure_threshold": 5,  # consecutive failures that open the breaker (B)
-    "breaker_reset_s": 2.0,          # how long the breaker stays open (B)
-}
+CONFIG = {'primary_model': 'main-large', 'fallback_model': None, 'max_attempts': 2, 'request_timeout_s': 2.0, 'max_inflight': 1000, 'tenant_rate_per_s': 1000.0, 'tenant_burst': 1000, 'breaker_failure_threshold': 5, 'breaker_reset_s': 2.0}
 
 
 # --------------------------------------------------------------------------
 # B1 · Retry with backoff
 # --------------------------------------------------------------------------
 def backoff_delay(attempt: int, retry_after_s: float | None, rng: random.Random) -> float:
-    """Seconds to wait before retry number `attempt` (1 = first retry).
-
-    `retry_after_s` is the provider's `retry-after` header when it sent a 429,
-    else None. TODO: exponential backoff with full jitter, honour retry-after,
-    and cap the delay so a retry never blows the TTFT SLO on its own.
-    """
-    return 0.0
+    # The gateway cannot cancel a retry from this hook. Do not truncate a
+    # provider-mandated delay; 429 is therefore not retried by is_retryable.
+    delay = rng.uniform(0.0, min(0.2, 0.05 * 2 ** min(max(attempt - 1, 0), 8)))
+    return max(delay, retry_after_s or 0.0)
 
 
 def is_retryable(status: int) -> bool:
-    """Which provider statuses are worth retrying? TODO: decide and justify."""
-    return False
+    return status in (500, 502, 503, 504)
 
 
 # --------------------------------------------------------------------------

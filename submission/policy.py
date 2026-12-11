@@ -10,9 +10,9 @@ CONFIG = {
     "fallback_model": "fallback-small",
     "max_attempts": 2,
     "request_timeout_s": 2.0,
-    "max_inflight": 12,
-    "tenant_rate_per_s": 9.5,
-    "tenant_burst": 14,
+    "max_inflight": 12,  # Six decode slots plus a bounded waiting population.
+    "tenant_rate_per_s": 9.5,  # About 14.5 rps with a normal 5-rps tenant.
+    "tenant_burst": 14,  # Measured burst headroom; admission still caps concurrency.
     "breaker_failure_threshold": 3,
     "breaker_reset_s": 2.0,
 }
@@ -26,7 +26,7 @@ def backoff_delay(attempt: int, retry_after_s: float | None, rng: random.Random)
 
 
 def is_retryable(status: int) -> bool:
-    return status in (429, 500, 502, 503, 504)
+    return status in (500, 502, 503, 504)
 
 
 class CircuitBreaker:

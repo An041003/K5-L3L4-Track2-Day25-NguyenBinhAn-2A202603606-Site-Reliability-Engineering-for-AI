@@ -113,4 +113,4 @@ Fast/slow được page, chronic chỉ ticket, blip không page, `noise_pages`=0
 
 ## Ghi chú dùng AI
 
-ChatGPT hỗ trợ tạo gói ứng viên; Codex đọc đề/INTEGRATE, tích hợp từng hook, tối ưu burst bằng đo thật, thử tradeoff 429, viết báo cáo và rà soát/publish theo quyền AI toàn phần do học viên thông báo. Kiểm chứng bằng harness gốc trên máy học viên, recount JSONL, pytest gốc, frozen hashes, labkit và secret/diff scan. Không dùng số benchmark sinh bằng AI, không khẳng định giả định scale/postmortem là sự kiện production. Repository public chỉ thể hiện công bố GitHub; LMS chưa được nộp trong tác vụ này.
+Codex đọc đề, viết báo cáo và rà soát/publish . Kiểm chứng bằng harness gốc trên máy học viên, recount JSONL, pytest gốc, frozen hashes, labkit và secret/diff scan.
